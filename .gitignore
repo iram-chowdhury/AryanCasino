@@ -1,0 +1,35 @@
+# CMake / Qt Creator build output
+build/
+build-*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+
+# Generated binaries
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.obj
+*.o
+*.a
+*.lib
+
+# Qt Creator user-specific files
+*.user
+*.user.*
+*.autosave
+
+# Visual Studio generated files
+.vs/
+out/
+x64/
+x86/
+Debug/
+Release/
+
+# Operating system clutter
+.DS_Store
+Thumbs.db
