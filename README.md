@@ -3,7 +3,7 @@
 Aryan Casino is a C++ desktop application built with Qt Widgets as a way to test Codex. This first version is a virtual-credit casino simulation for learning GUI & game development structure. 
 
 ## Current Features
-So far we have 
+So far 
 - Login page with starter local authentication
 - Main menu with balance display
 - Add Balance button that adds virtual $10.00 credits
@@ -40,14 +40,8 @@ cmake --build build
 
 Then run the generated `AryanCasino` executable from the build folder.
 
-## Online Login Expansion Plan
 
-The current app is local-first. Later, `AuthManager::login` can be changed to call a backend service that validates usernames and passwords. A production-ready online version should use:
-
-- HTTPS API calls
-- Hashed and salted passwords on the server
-- User records stored in a database
-- Session tokens returned after login
-- Never storing raw passwords in the app
-
-The GUI screens should not need major rewrites when that change happens.
+## v0.1 
+- Fixed bug where balance wouldn't be kept after winning 
+- Added a registration page to create users 
+- Added new game: Blackjack with selectable bet amounts. Deal, Hit, Stand controls. Dealer/player hands & scores. Balance changes for bets, wins, blackjack payouts, pushes & losses. Balance is saved through the same profile system. Normal win returns 2x bet & push returns the bet. Blackjack pays 2.5x. Shows actual card widgets, red suits for hearts/diamonds & black suits for clubs/spades. Styled hidden dealer card & empty card placeholders before a round starts. 

@@ -14,6 +14,7 @@ MainMenu::MainMenu(BalanceManager* balanceManager, QWidget* parent)
 
     auto* addBalanceButton = new QPushButton("Add Balance");
     auto* slotMachineButton = new QPushButton("Slot Machine");
+    auto* blackjackButton = new QPushButton("Blackjack");
     auto* settingsButton = new QPushButton("Settings");
     auto* signOutButton = new QPushButton("Sign Out");
     signOutButton->setObjectName("DangerButton");
@@ -26,6 +27,7 @@ MainMenu::MainMenu(BalanceManager* balanceManager, QWidget* parent)
     menuLayout->setSpacing(14);
     menuLayout->addWidget(addBalanceButton);
     menuLayout->addWidget(slotMachineButton);
+    menuLayout->addWidget(blackjackButton);
     menuLayout->addWidget(settingsButton);
     menuLayout->addWidget(signOutButton);
 
@@ -50,6 +52,7 @@ MainMenu::MainMenu(BalanceManager* balanceManager, QWidget* parent)
 
     connect(addBalanceButton, &QPushButton::clicked, this, &MainMenu::addBalanceRequested);
     connect(slotMachineButton, &QPushButton::clicked, this, &MainMenu::slotMachineRequested);
+    connect(blackjackButton, &QPushButton::clicked, this, &MainMenu::blackjackRequested);
     connect(settingsButton, &QPushButton::clicked, this, &MainMenu::settingsRequested);
     connect(signOutButton, &QPushButton::clicked, this, &MainMenu::signOutRequested);
 

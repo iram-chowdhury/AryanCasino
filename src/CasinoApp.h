@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AuthManager.h"
+#include "BlackjackGame.h"
 #include "BalanceManager.h"
 #include "LoginScreen.h"
 #include "MainMenu.h"
@@ -19,11 +20,14 @@ public:
 
 private slots:
     void handleLogin(const QString& username, const QString& password);
+    void handleRegistration(const QString& username, const QString& password);
     void showMainMenu();
     void showSlotMachine();
+    void showBlackjack();
     void showSettings();
     void addBalance();
     void signOut();
+    void handleBalanceChanged();
     void refreshBalances();
 
 private:
@@ -35,5 +39,6 @@ private:
     LoginScreen* m_loginScreen = nullptr;
     MainMenu* m_mainMenu = nullptr;
     SlotMachine* m_slotMachine = nullptr;
+    BlackjackGame* m_blackjackGame = nullptr;
     SettingsScreen* m_settingsScreen = nullptr;
 };

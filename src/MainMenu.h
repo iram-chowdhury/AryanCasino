@@ -15,6 +15,7 @@ public:
 signals:
     void addBalanceRequested();
     void slotMachineRequested();
+    void blackjackRequested();
     void settingsRequested();
     void signOutRequested();
 

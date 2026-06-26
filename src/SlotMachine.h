@@ -21,7 +21,8 @@ private slots:
     void spin();
     void animateSpin();
     void doubleDown();
-    void keepWinnings();
+    void continueAfterWin();
+    void returnToMenu();
 
 private:
     QString randomSymbol();

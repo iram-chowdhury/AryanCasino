@@ -20,6 +20,8 @@ add_executable(AryanCasino
     src/AppStyles.h
     src/AuthManager.cpp
     src/AuthManager.h
+    src/BlackjackGame.cpp
+    src/BlackjackGame.h
     src/BalanceManager.cpp
     src/BalanceManager.h
     src/CasinoApp.cpp

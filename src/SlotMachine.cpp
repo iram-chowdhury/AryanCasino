@@ -44,7 +44,7 @@ SlotMachine::SlotMachine(BalanceManager* balanceManager, QWidget* parent)
     m_spinButton->setObjectName("PrimaryButton");
 
     m_doubleDownButton = new QPushButton("Double Down");
-    m_keepWinningsButton = new QPushButton("Keep Winnings");
+    m_keepWinningsButton = new QPushButton("Continue");
 
     m_messageLabel = new QLabel("Choose a bet and spin.");
     m_messageLabel->setObjectName("MessageLabel");
@@ -90,8 +90,8 @@ SlotMachine::SlotMachine(BalanceManager* balanceManager, QWidget* parent)
     connect(m_spinButton, &QPushButton::clicked, this, &SlotMachine::spin);
     connect(m_spinTimer, &QTimer::timeout, this, &SlotMachine::animateSpin);
     connect(m_doubleDownButton, &QPushButton::clicked, this, &SlotMachine::doubleDown);
-    connect(m_keepWinningsButton, &QPushButton::clicked, this, &SlotMachine::keepWinnings);
-    connect(backButton, &QPushButton::clicked, this, &SlotMachine::backToMenuRequested);
+    connect(m_keepWinningsButton, &QPushButton::clicked, this, &SlotMachine::continueAfterWin);
+    connect(backButton, &QPushButton::clicked, this, &SlotMachine::returnToMenu);
 
     setDoubleDownVisible(false);
     refreshBalance();
@@ -151,9 +151,16 @@ void SlotMachine::finishSpin(const QStringList& result)
     m_pendingWinnings = calculatePayout(result, bet);
 
     if (m_pendingWinnings > 0.0) {
-        m_messageLabel->setText(QString("You won $%1. Keep it or try Double Down.")
+        m_balanceManager->addWinnings(m_pendingWinnings);
+        refreshBalance();
+        emit balanceChanged();
+
+        m_messageLabel->setText(QString("You won $%1. It was added to your balance.")
                                     .arg(m_pendingWinnings, 0, 'f', 2));
         setDoubleDownVisible(true);
+        m_spinButton->setEnabled(false);
+        m_betSelector->setEnabled(false);
+        return;
     } else {
         m_messageLabel->setText("No win this spin. Try again.");
     }
@@ -164,7 +171,13 @@ void SlotMachine::finishSpin(const QStringList& result)
 
 void SlotMachine::doubleDown()
 {
-    if (m_pendingWinnings <= 0.0) {
+    if (!m_balanceManager || m_pendingWinnings <= 0.0) {
+        return;
+    }
+
+    const double wager = m_pendingWinnings;
+    if (!m_balanceManager->deductBet(wager)) {
+        m_messageLabel->setText("Not enough virtual balance to double down.");
         return;
     }
 
@@ -172,33 +185,45 @@ void SlotMachine::doubleDown()
     const bool doubled = coinFlip(m_rng) == 1;
 
     if (doubled) {
-        m_pendingWinnings *= 2.0;
-        m_balanceManager->addWinnings(m_pendingWinnings);
-        m_messageLabel->setText(QString("Double Down success. You won $%1.")
-                                    .arg(m_pendingWinnings, 0, 'f', 2));
+        const double doubledWinnings = wager * 2.0;
+        m_balanceManager->addWinnings(doubledWinnings);
+        m_messageLabel->setText(QString("Double Down success. Total win: $%1.")
+                                    .arg(doubledWinnings, 0, 'f', 2));
     } else {
-        m_messageLabel->setText("Double Down missed. You lost this round's winnings.");
+        m_messageLabel->setText("Double Down missed. You lost that round's winnings.");
     }
 
     m_pendingWinnings = 0.0;
     setDoubleDownVisible(false);
+    m_spinButton->setEnabled(true);
+    m_betSelector->setEnabled(true);
     refreshBalance();
     emit balanceChanged();
 }
 
-void SlotMachine::keepWinnings()
+void SlotMachine::continueAfterWin()
 {
     if (m_pendingWinnings <= 0.0) {
         return;
     }
 
-    m_balanceManager->addWinnings(m_pendingWinnings);
-    m_messageLabel->setText(QString("Winnings added: $%1.")
-                                .arg(m_pendingWinnings, 0, 'f', 2));
+    m_messageLabel->setText("Winnings are already in your balance. Spin again.");
     m_pendingWinnings = 0.0;
     setDoubleDownVisible(false);
-    refreshBalance();
-    emit balanceChanged();
+    m_spinButton->setEnabled(true);
+    m_betSelector->setEnabled(true);
+}
+
+void SlotMachine::returnToMenu()
+{
+    if (m_pendingWinnings > 0.0) {
+        m_pendingWinnings = 0.0;
+        setDoubleDownVisible(false);
+        m_spinButton->setEnabled(true);
+        m_betSelector->setEnabled(true);
+    }
+
+    emit backToMenuRequested();
 }
 
 QString SlotMachine::randomSymbol()
